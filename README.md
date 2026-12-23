@@ -13,11 +13,12 @@ A small static HTML/CSS/JavaScript learning project for exploring a fictional re
 
 - `index.html` — accessible page structure, sample-only notice, form, tracker, history, and clear-history confirmation.
 - `style.css` — visual design, visible keyboard focus, contrast, and responsive layouts. The history table is the only horizontally scrollable region.
-- `script.js` — validation, four sample status paths, independent request selection/progression, history rendering, and session storage with an in-memory fallback.
+- `script-core.js` — sample scenarios, validation, and temporary session storage.
+- `script.js` — display rendering, request selection, and button actions.
 
 ## Run on Windows
 
-1. Keep `index.html`, `style.css`, and `script.js` together in this folder.
+1. Keep `index.html`, `style.css`, `script-core.js`, and `script.js` together in this folder.
 2. Open `index.html` directly in a modern browser (double-click it in File Explorer, or use **Open with**). No server, install, sign-in, or internet connection is needed.
 3. Make up a name and reference, enter a positive whole-number sample amount, select a fictional channel and a scenario, then choose **Create sample request**.
 4. Use **Advance sample status** to step through that request. Create additional requests and choose **Track request** in the history table to switch between their independent paths.
@@ -39,6 +40,6 @@ Requests are kept in this tab's `sessionStorage` when the browser allows it, so 
 
 1. In `index.html`, follow the form IDs and the `aria-describedby` error hints.
 2. In `style.css`, inspect the layout, focus-visible rules, and mobile breakpoints.
-3. In `script.js`, read the scenario definitions, `validateForm()`, `saveRequests()` / `loadRequests()`, then the render and event-listener functions.
+3. In `script-core.js`, read the scenario definitions, `validateForm()`, and `saveRequests()` / `loadRequests()`. Then read the render and event-listener functions in `script.js`.
 
 A real disbursement system would require authorized institutional services, secure backend controls, identity and eligibility processes, auditability, privacy/security review, and approved payment-provider integrations; this demo provides none of those.
