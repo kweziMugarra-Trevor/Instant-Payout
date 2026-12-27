@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-const coreSource = fs.readFileSync(path.join(__dirname, "..", "script-core.js"), "utf8");
+const coreSources = ["script-core.js", "script-storage.js"].map(name => fs.readFileSync(path.join(__dirname, "..", name), "utf8"));
 
 class FakeElement {
   constructor(id) {
@@ -53,7 +53,7 @@ function createHarness(storage = new MemoryStorage()) {
     }
   };
   const context = vm.createContext({ document, window: { sessionStorage: storage } });
-  vm.runInContext(coreSource, context, { filename: "script-core.js" });
+  coreSources.forEach((source, index) => vm.runInContext(source, context, { filename: ["script-core.js", "script-storage.js"][index] }));
 
   return {
     context,
