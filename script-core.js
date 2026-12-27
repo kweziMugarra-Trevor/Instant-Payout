@@ -44,6 +44,14 @@ const scenarios = {
 };
 
 const $ = id => document.getElementById(id);
+function isLocalhostBackendMode() {
+  try {
+    const location = window.location;
+    return Boolean(location && location.protocol === "http:" && ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname));
+  } catch (_error) {
+    return false;
+  }
+}
 const form = $("payoutForm");
 const nameInput = $("memberName");
 const referenceInput = $("reference");
