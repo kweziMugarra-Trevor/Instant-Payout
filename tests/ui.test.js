@@ -1,7 +1,7 @@
 "use strict";
 const a = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), test = require("node:test"), vm = require("node:vm");
 const root = path.join(__dirname, ".."), key = "instantPayoutSampleRequests.v1";
-const scripts =["script-core.js", "script.js"].map(f => fs.readFileSync(path.join(root, f), "utf8"));
+const scripts =["script-core.js", "script-storage.js", "script-mode.js", "script-view.js", "script-api.js", "script.js"].map(f => fs.readFileSync(path.join(root, f), "utf8"));
 class Classes{
 constructor(el){ this.el = el;}
 set(){ return new Set(this.el.className.split(/\s+/).filter(Boolean));}
@@ -46,7 +46,7 @@ return elements.get(id);
 createElement(tag){ const e = new Element(); e.tagName = tag.toUpperCase(); return e;}
 };
 const ctx = vm.createContext({ document: doc, window:{ sessionStorage: storage}, Date});
-scripts.forEach((src, i) => vm.runInContext(src, ctx,{ filename:["script-core.js", "script.js"][i]}));
+scripts.forEach((src, i) => vm.runInContext(src, ctx,{ filename:["script-core.js", "script-storage.js", "script-mode.js", "script-view.js", "script-api.js", "script.js"][i]}));
 return{
 storage, element: id => doc.getElementById(id), run: code => vm.runInContext(code, ctx),
 submit(values){ for(const[id, v] of Object.entries(values)) this.element(id).value = v; a.equal(this.element("payoutForm").dispatch("submit").defaultPrevented, true);},
