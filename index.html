@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An offline, sample-only InstantPayout interface demonstration.">
+  <meta name="description" content="A sample-only InstantPayout interface demo with a local-only backend option.">
   <title>InstantPayout | Sample-only demo</title>
   <link rel="stylesheet" href="style.css">
   <script src="script-core.js" defer></script>
+  <script src="script-storage.js" defer></script>
+  <script src="script-mode.js" defer></script>
+  <script src="script-view.js" defer></script>
+  <script src="script-api.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -19,11 +23,12 @@
   </header>
 
   <main class="container" id="main">
+    <section id="modeStatus" class="mode-status mode-connecting" role="status" aria-live="polite">Checking demo mode…</section>
     <section class="hero" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">OFFLINE INTERFACE CONCEPT</p>
+        <p class="eyebrow">SAMPLE-ONLY LOCAL DEMO</p>
         <h1 id="page-title">See how a request<br><span class="accent">could move through a demo.</span></h1>
-        <p class="intro">Create fictional requests and explore different sample status paths. Every outcome on this page is simulated.</p>
+        <p class="intro">Create fictional requests and explore different sample status paths. Every outcome on this page is simulated; nothing contacts a real service or moves money.</p>
       </div>
       <aside class="hero-card" aria-label="Fictional example amount">
         <span class="muted">Fictional example amount</span>
@@ -35,7 +40,7 @@
     <section class="notice" aria-labelledby="notice-title">
       <span class="notice-mark" aria-hidden="true">!</span>
       <div><h2 id="notice-title">Sample only — no real service</h2>
-        <p>This static demonstration has no backend, no actual NSSF affiliation, and no connection to any bank, mobile-money service, or payment provider. No real payment, approval, eligibility check, or confirmation occurs: every displayed status is simulated, and no funds are sent or received. Use fictional names and references only; do not enter real personal, account, or financial information. The page makes no network requests.</p>
+        <p>This is a fictional interface concept, not affiliated with NSSF and not connected to a bank, mobile-money service, or payment provider. When opened as a file it uses only temporary browser-session storage; when served by the local demo server, it uses that server's SQLite database. Use made-up names and references only. No real approval, eligibility check, transfer, or payment occurs, and no funds are sent or received.</p>
       </div>
     </section>
 
@@ -45,7 +50,7 @@
           <div><p class="eyebrow">CREATE</p><h2 id="form-title">New sample request</h2></div>
           <span class="icon" aria-hidden="true">＋</span>
         </div>
-        <p class="panel-intro">Use made-up details. Names and references stay in this tab's temporary sample history.</p>
+        <p class="panel-intro">Use made-up details only. Requests are fictional and are never sent to a real institution or payment service.</p>
         <form id="payoutForm" novalidate>
           <div class="field">
             <label for="memberName">Fictional member name <span>(up to 80 characters)</span></label>
@@ -115,13 +120,13 @@
 
     <section class="panel history-panel" aria-labelledby="history-title">
       <div class="panel-heading history-heading">
-        <div><p class="eyebrow">THIS TAB ONLY</p><h2 id="history-title">Sample request history</h2></div>
-        <button id="clearButton" class="text-button" type="button" disabled>Clear sample history</button>
+        <div><p class="eyebrow">FICTIONAL RECORDS</p><h2 id="history-title">Sample request history</h2></div>
+        <div class="history-actions"><button id="backendRefreshButton" class="secondary hidden" type="button">Refresh local data</button><button id="clearButton" class="text-button" type="button" disabled>Clear sample history</button></div>
       </div>
-      <p class="history-note" id="storageNote">History is held in this tab's session when available and is not durable. It is not sent anywhere.</p>
+      <p class="history-note" id="storageNote">History is kept in this tab's session in offline file mode, or in the local SQLite database when the demo server is connected. It is not sent to external services.</p>
       <section class="reconciliation" aria-labelledby="reconciliation-title">
         <div class="reconciliation-heading"><h3 id="reconciliation-title">Simulated reconciliation overview</h3><span class="status status-neutral">DEMO COUNTS ONLY</span></div>
-        <p>Counts cover all fictional requests in this tab, not just filtered rows. No funds are sent, held, or reconciled.</p>
+        <p id="reconciliationScope">Counts cover all fictional requests in this tab, not just filtered rows. No funds are sent, held, or reconciled.</p>
         <dl class="count-grid" aria-label="Simulated request counts">
           <div><dt>In progress</dt><dd id="count-in-progress">0</dd></div>
           <div><dt>Simulated confirmation</dt><dd id="count-confirmation">0</dd></div>
@@ -150,7 +155,7 @@
   </main>
   <dialog id="clearDialog" aria-labelledby="clearDialogTitle" aria-describedby="clearDialogText">
     <h2 id="clearDialogTitle">Clear sample history?</h2>
-    <p id="clearDialogText">This removes all sample requests from this tab's history. This cannot be undone.</p>
+    <p id="clearDialogText">The scope depends on the demo mode shown above. Review this warning before clearing; this cannot be undone.</p>
     <div class="dialog-actions"><button id="cancelClear" class="secondary" type="button">Keep history</button><button id="confirmClear" class="danger" type="button">Clear history</button></div>
   </dialog>
 </body>
