@@ -58,6 +58,9 @@ const historyTableWrap = $("historyTableWrap");
 const advanceButton = $("advanceButton");
 const clearButton = $("clearButton");
 const clearDialog = $("clearDialog");
+const historySearch = $("historySearch");
+const statusFilter = $("statusFilter");
+const loadExampleButton = $("loadExampleButton");
 let requests = [];
 let selectedId = null;
 let sessionStorageRef = null;
@@ -72,6 +75,16 @@ function currentStep(request) {
   const path = getScenario(request).steps;
   const index = Math.max(0, Math.min(request.step, path.length - 1));
   return path[index];
+}
+
+function outcomeCategory(request) {
+  const isFinal = request.step >= getScenario(request).steps.length - 1;
+  if (!isFinal) return "in-progress";
+  if (request.scenario === "success") return "confirmation";
+  if (request.scenario === "rejected") return "rejected";
+  if (request.scenario === "failed") return "failed";
+  if (request.scenario === "delay") return "delay";
+  return "in-progress";
 }
 
 function formatUGX(value) {
