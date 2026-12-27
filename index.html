@@ -35,7 +35,7 @@
     <section class="notice" aria-labelledby="notice-title">
       <span class="notice-mark" aria-hidden="true">!</span>
       <div><h2 id="notice-title">Sample only — no real service</h2>
-        <p>This static demonstration has no backend, no actual NSSF affiliation, and no connection to any bank, mobile-money service, or payment provider. No payment, approval, eligibility check, or confirmation occurs. Use fictional names and references only; do not enter real personal, account, or financial information. The page makes no network requests.</p>
+        <p>This static demonstration has no backend, no actual NSSF affiliation, and no connection to any bank, mobile-money service, or payment provider. No real payment, approval, eligibility check, or confirmation occurs: every displayed status is simulated, and no funds are sent or received. Use fictional names and references only; do not enter real personal, account, or financial information. The page makes no network requests.</p>
       </div>
     </section>
 
@@ -81,6 +81,7 @@
             </select>
             <small class="field-hint" id="scenarioHint">Choosing a path changes only the fictional status sequence below.</small>
           </div>
+          <button id="loadExampleButton" class="secondary" type="button">Load fictional example</button>
           <button id="createButton" class="primary" type="submit">Create sample request</button>
           <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
         </form>
@@ -104,6 +105,7 @@
             <div><span class="muted">Scenario</span><strong id="trackScenario">—</strong></div>
           </div>
           <p class="current-status">Current sample status: <strong id="currentStatus">—</strong></p>
+          <p class="funds-confirmation" id="fundsConfirmation">Funds sent: <strong>No.</strong> This is a simulation; no funds were sent or received.</p>
           <ol id="timeline" class="timeline" aria-label="Simulated request status progression"></ol>
           <button id="advanceButton" class="secondary" type="button">Advance sample status</button>
           <p id="advanceHint" class="hint">This changes only the sample display; it cannot contact an institution or move money.</p>
@@ -117,7 +119,23 @@
         <button id="clearButton" class="text-button" type="button" disabled>Clear sample history</button>
       </div>
       <p class="history-note" id="storageNote">History is held in this tab's session when available and is not durable. It is not sent anywhere.</p>
+      <section class="reconciliation" aria-labelledby="reconciliation-title">
+        <div class="reconciliation-heading"><h3 id="reconciliation-title">Simulated reconciliation overview</h3><span class="status status-neutral">DEMO COUNTS ONLY</span></div>
+        <p>Counts cover all fictional requests in this tab, not just filtered rows. No funds are sent, held, or reconciled.</p>
+        <dl class="count-grid" aria-label="Simulated request counts">
+          <div><dt>In progress</dt><dd id="count-in-progress">0</dd></div>
+          <div><dt>Simulated confirmation</dt><dd id="count-confirmation">0</dd></div>
+          <div><dt>Rejected</dt><dd id="count-rejected">0</dd></div>
+          <div><dt>Failed</dt><dd id="count-failed">0</dd></div>
+          <div><dt>Unresolved delay</dt><dd id="count-delay">0</dd></div>
+        </dl>
+      </section>
+      <div class="history-filters">
+        <div class="field search-field"><label for="historySearch">Search sample history</label><input id="historySearch" type="search" placeholder="Reference, fictional name, or status" autocomplete="off"></div>
+        <div class="field filter-field"><label for="statusFilter">Filter by simulated outcome</label><select id="statusFilter"><option value="all">All outcomes</option><option value="in-progress">In progress</option><option value="confirmation">Simulated confirmation</option><option value="rejected">Rejected</option><option value="failed">Failed</option><option value="delay">Unresolved delay</option></select></div>
+      </div>
       <div id="historyEmpty" class="history-empty">No sample requests yet. Your fictional requests will appear here.</div>
+      <div id="historyNoMatches" class="history-empty hidden" role="status">No fictional requests match the current search and outcome filter.</div>
       <div id="historyTableWrap" class="table-wrap hidden" tabindex="0" role="region" aria-label="Sample request history table; scroll horizontally if needed">
         <table class="history-table">
           <thead><tr><th scope="col">Reference</th><th scope="col">Fictional member</th><th scope="col">Amount</th><th scope="col">Scenario</th><th scope="col">Sample status</th><th scope="col">Track</th></tr></thead>
