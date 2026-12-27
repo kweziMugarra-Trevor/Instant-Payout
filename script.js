@@ -47,12 +47,40 @@ function renderTracking() {
     : "This changes only the sample display; it cannot contact an institution or move money.";
 }
 
+function requestMatchesSearch(request, rawQuery) {
+  const query = rawQuery.trim().toLowerCase();
+  if (!query) return true;
+  const current = currentStep(request);
+  const searchableText = [
+    request.reference, request.name, formatUGX(request.amount), request.channel,
+    getScenario(request).label, current[0], current[1], outcomeCategory(request)
+  ].join(" ").toLowerCase();
+  return searchableText.includes(query);
+}
+
+function updateReconciliation() {
+  const counts = { "in-progress": 0, confirmation: 0, rejected: 0, failed: 0, delay: 0 };
+  requests.forEach(request => { counts[outcomeCategory(request)] += 1; });
+  $("count-in-progress").textContent = String(counts["in-progress"]);
+  $("count-confirmation").textContent = String(counts.confirmation);
+  $("count-rejected").textContent = String(counts.rejected);
+  $("count-failed").textContent = String(counts.failed);
+  $("count-delay").textContent = String(counts.delay);
+}
+
 function renderHistory() {
   historyBody.replaceChildren();
+  const query = historySearch.value || "";
+  const outcome = statusFilter.value || "all";
+  const visibleRequests = requests.filter(request =>
+    requestMatchesSearch(request, query) && (outcome === "all" || outcomeCategory(request) === outcome)
+  );
   historyEmpty.classList.toggle("hidden", requests.length > 0);
-  historyTableWrap.classList.toggle("hidden", requests.length === 0);
+  $("historyNoMatches").classList.toggle("hidden", requests.length === 0 || visibleRequests.length > 0);
+  historyTableWrap.classList.toggle("hidden", visibleRequests.length === 0);
   clearButton.disabled = requests.length === 0;
-  requests.forEach(request => {
+  updateReconciliation();
+  visibleRequests.forEach(request => {
     const row = document.createElement("tr");
     if (request.id === selectedId) row.setAttribute("aria-current", "true");
     const values = [request.reference, request.name, formatUGX(request.amount), getScenario(request).label];
@@ -79,6 +107,27 @@ function newRequestId() {
   // A local row key only; it is not a transaction or provider reference.
   return `${Date.now().toString(36)}-${(nextId++).toString(36)}`;
 }
+
+function nextExampleReference() {
+  const used = new Set(requests.map(request => request.reference.trim().toLowerCase()));
+  let reference = "DEMO-EXAMPLE";
+  let suffix = 2;
+  while (used.has(reference.toLowerCase())) reference = `DEMO-EXAMPLE-${suffix++}`;
+  return reference;
+}
+
+loadExampleButton.addEventListener("click", () => {
+  nameInput.value = "Alex Example";
+  referenceInput.value = nextExampleReference();
+  amountInput.value = "55000";
+  channelInput.selectedIndex = 0;
+  scenarioInput.value = "success";
+  [nameInput, referenceInput, amountInput].forEach((input, index) => clearError(input, ["memberNameError", "referenceError", "amountError"][index]));
+  $("formMessage").textContent = "Fictional example loaded in the form. Review it and choose Create sample request to add it; nothing was submitted.";
+});
+
+historySearch.addEventListener("input", renderHistory);
+statusFilter.addEventListener("change", renderHistory);
 
 form.addEventListener("submit", event => {
   event.preventDefault();
@@ -141,6 +190,8 @@ $("confirmClear").addEventListener("click", () => {
 function clearHistory() {
   requests = [];
   selectedId = null;
+  historySearch.value = "";
+  statusFilter.value = "all";
   saveRequests();
   renderHistory();
   $("formMessage").textContent = "Sample history cleared from this tab.";
